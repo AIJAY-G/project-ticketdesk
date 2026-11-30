@@ -123,4 +123,3 @@ jobs:
           # Clean up test container
           docker stop test-app
           docker rm test-app
-
