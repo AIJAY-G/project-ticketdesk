@@ -1,0 +1,76 @@
+# ==============================================================================
+# TicketDesk Multi-Container Docker Compose Stack
+# ==============================================================================
+# Services:
+#   1. app: TicketDesk FastAPI web application
+#   2. db:  PostgreSQL 15 relational database
+# ==============================================================================
+
+services:
+  # ----------------------------------------------------------------------------
+  # PostgreSQL Database Service
+  # ----------------------------------------------------------------------------
+  db:
+    image: postgres:15-alpine
+    container_name: ticketdesk-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ticketdesk_admin
+      POSTGRES_PASSWORD: ticketdesk_secret_password
+      POSTGRES_DB: ticketdesk
+    ports:
+      - "5432:5432"
+    volumes:
+      - ticketdesk-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ticketdesk_admin -d ticketdesk"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ticketdesk-network
+
+  # ----------------------------------------------------------------------------
+  # TicketDesk Application Service
+  # ----------------------------------------------------------------------------
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ticketdesk-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      # Connects directly to the PostgreSQL container over the Docker internal network
+      DATABASE_URL: postgresql+psycopg2://ticketdesk_admin:ticketdesk_secret_password@db:5432/ticketdesk
+      SECRET_KEY: ticketdesk-docker-dev-jwt-secret-min32bytes-for-signing!
+      TOKEN_EXPIRATION_SECONDS: "86400"
+      ALLOW_DEV_HEADER_AUTH: "false"
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: ChangeMeAdminPass123!
+      SEED_DEMO_ACCOUNTS: "true"
+      # Leave S3_BUCKET_NAME blank to use persistent local container storage
+      S3_BUCKET_NAME: ""
+    volumes:
+      # Persist local uploads across container restarts
+      - ticketdesk-uploads:/app/app/uploads
+    networks:
+      - ticketdesk-network
+
+# ------------------------------------------------------------------------------
+# Persistent Storage Volumes & Networks
+# ------------------------------------------------------------------------------
+volumes:
+  ticketdesk-pgdata:
+    driver: local
+  ticketdesk-uploads:
+    driver: local
+
+networks:
+  ticketdesk-network:
+    driver: bridge
+

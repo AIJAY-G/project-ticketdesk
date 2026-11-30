@@ -19,3 +19,7 @@ venv/
 # Local App Data
 *.db
 app/uploads/
+
+# Temporary and Lock Files
+~$*
+ssm-params.json

@@ -1,0 +1,56 @@
+# Git and Version Control
+.git
+.gitignore
+.github
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python Bytecode and Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local Environment Variables & Secrets
+.env
+.env.*
+deploy/.env.production
+
+# Local Databases and Uploads
+*.db
+*.sqlite
+*.sqlite3
+app/ticketdesk.db
+app/uploads/*
+!app/uploads/.gitkeep
+
+# Terraform & Cloud IaC
+terraform/
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+
+# IDE & Editor Configuration
+.vscode/
+.idea/
+*.swp
+*~
+
+# Documentation and Reports
+docs/
+*.docx
+*.pdf
+*.md
+
+# Lambda and Build Artifacts
+lambda/
+scripts/
+
